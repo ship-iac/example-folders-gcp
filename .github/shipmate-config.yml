@@ -1,7 +1,7 @@
 # One directory per environment. A component's `env/` tag in stack.tm.hcl picks its environment here.
 layout: folder
 
-# Each environment has its own service accounts, and they reach only its own buckets.
+# Each environment has its own service accounts. Of this sample's buckets, they reach only its own.
 identities:
   dev:
     gcp:

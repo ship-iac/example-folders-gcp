@@ -31,7 +31,7 @@ policy/                       naming rules that lint checks
 | Service accounts | `shipmate-dev-plan`, `shipmate-dev-apply` | `shipmate-prod-plan`, `shipmate-prod-apply` |
 
 - `root.tm.hcl` takes the state bucket from the first part of the path, `dev` or `prod`.
-- Each service account reaches only the buckets of its own environment. The bucket name alone separates nothing.
+- Of these buckets, each service account reaches only those of its own environment. The bucket name alone separates nothing.
 - shipmate picks the environment, and with it the accounts, from the `env/` tag in `stack.tm.hcl`, not from the directory. It skips a component without that tag.
 
 This separates the service accounts, not people. Whoever can push a branch can change a tag and run code with the plan account of either environment.
@@ -48,7 +48,7 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 
 1. Edit the values in `dev/` or `prod/`, or the module in `modules/`. For `backend.tf` and `provider.tf`, edit `root.tm.hcl` and run `terramate generate`.
 2. Open a pull request. shipmate comments the plan of each environment that changes.
-3. When `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
+3. When the plans look right and `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
 4. Merge when `shipmate / gate` is green too.
 
 A new component also needs its entry in [`policy/resources.rego`](policy/resources.rego). For a new environment:
