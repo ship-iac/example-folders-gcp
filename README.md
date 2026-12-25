@@ -48,7 +48,7 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 
 1. Edit the values in `dev/` or `prod/`, or the module in `modules/`. For `backend.tf` and `provider.tf`, edit `root.tm.hcl` and run `terramate generate`.
 2. Open a pull request. shipmate comments the plan of each environment that changes.
-3. When `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
+3. When the plans look right and `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
 4. Merge when `shipmate / gate` is green too.
 
 A new component also needs its entry in [`policy/resources.rego`](policy/resources.rego). For a new environment:
