@@ -11,5 +11,5 @@ terraform {
 resource "google_storage_bucket_object" "network" {
   bucket  = "shipmate-example-${var.environment}-160573387800"
   name    = "folders/network.txt"
-  content = "cidr = ${var.cidr}"
+  content = "range = ${var.cidr}"
 }
