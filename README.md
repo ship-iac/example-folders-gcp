@@ -31,7 +31,7 @@ policy/                       naming rules that lint checks
 | Service accounts | `shipmate-dev-plan`, `shipmate-dev-apply` | `shipmate-prod-plan`, `shipmate-prod-apply` |
 
 - `root.tm.hcl` takes the state bucket from the first part of the path, `dev` or `prod`.
-- Each service account reaches only the buckets of its own environment. The bucket name alone separates nothing.
+- Of these buckets, each service account reaches only those of its own environment. The bucket name alone separates nothing.
 - shipmate picks the environment, and with it the accounts, from the `env/` tag in `stack.tm.hcl`, not from the directory. It skips a component without that tag.
 
 This separates the service accounts, not people. Whoever can push a branch can change a tag and run code with the plan account of either environment.
