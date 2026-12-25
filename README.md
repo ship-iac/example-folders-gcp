@@ -1,6 +1,61 @@
 # example-folders-gcp
 
-A sample repository for [shipmate](https://github.com/ship-iac/shipmate): the folder layout on Google Cloud. It has no components yet.
+[shipmate](https://github.com/ship-iac/shipmate) on Google Cloud with the folder layout: each environment is a directory. [OpenTofu](https://opentofu.org/) builds it, [Terramate](https://terramate.io/) orders it, and shipmate plans and applies it from pull requests.
+
+| Component | Applies after | Creates in `dev` and in `prod` |
+| --- | --- | --- |
+| [`network`](modules/network) | | one storage object that stands for a network |
+| [`app`](modules/app) | `network` | one storage object that stands for an application |
+
+```
+.github/shipmate-config.yml   environments, service accounts, order
+root.tm.hcl                   generates backend.tf and provider.tf in each component
+modules/                      each component, written once
+dev/network/   dev/app/       calls the module with the values of dev
+prod/network/  prod/app/      calls the module with the values of prod
+policy/                       naming rules that lint checks
+```
+
+## When to choose folders
+
+- A change can reach one environment at a time: an edit in `dev/app` plans only `dev/app`. An edit in `modules/app` plans the component in both environments.
+- An environment can differ in more than values, such as a component that only `prod` has.
+- The cost is files: a new environment is a new directory for every component. When the environments differ only in values, the [tfvars layout](https://github.com/ship-iac/example-tfvars-gcp) needs fewer.
+
+## Separate state
+
+| | `dev` | `prod` |
+| --- | --- | --- |
+| State bucket | `shipmate-example-dev-state-…` | `shipmate-example-prod-state-…` |
+| Resource bucket | `shipmate-example-dev-…` | `shipmate-example-prod-…` |
+| Service accounts | `shipmate-dev-plan`, `shipmate-dev-apply` | `shipmate-prod-plan`, `shipmate-prod-apply` |
+
+- `root.tm.hcl` takes the state bucket from the first part of the path, `dev` or `prod`.
+- Each service account reaches only the buckets of its own environment. The bucket name alone separates nothing.
+- shipmate picks the environment, and with it the accounts, from the `env/` tag in `stack.tm.hcl`, not from the directory. It skips a component without that tag.
+
+This separates the service accounts, not people. Whoever can push a branch can change a tag and run code with the plan account of either environment.
+
+The setup of the buckets, accounts and logins is described in shipmate's [`docs/gcp.md`](https://github.com/ship-iac/shipmate/blob/main/docs/gcp.md).
+
+## Do not copy
+
+- **`@main` in the workflows.** This sample runs shipmate's newest code to test it on Google Cloud. Pin the full commit SHA of a release, as [`docs/getting-started.md`](https://github.com/ship-iac/shipmate/blob/main/docs/getting-started.md) shows.
+- **No required review.** One person maintains this sample. Require an approval in the branch rules: `shipmate apply` then refuses until the pull request has one.
+- **Shared buckets and accounts.** The tfvars sample uses the same ones, so the two can reach each other's state. Give each repository its own.
+
+## Change a component
+
+1. Edit the values in `dev/` or `prod/`, or the module in `modules/`. For `backend.tf` and `provider.tf`, edit `root.tm.hcl` and run `terramate generate`.
+2. Open a pull request. shipmate comments the plan of each environment that changes.
+3. When `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
+4. Merge when `shipmate / gate` is green too.
+
+A new component also needs its entry in [`policy/resources.rego`](policy/resources.rego). For a new environment:
+
+1. Create its buckets, service accounts and GitHub Environments.
+2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch.
+3. Add its directories, with their `env/` tags, and their entries in `policy/resources.rego`.
 
 ## Lint
 
@@ -10,7 +65,8 @@ The `lint` check runs on every pull request and needs no cloud login:
 | --- | --- |
 | `tofu fmt` | unformatted files |
 | [tflint](https://github.com/terraform-linters/tflint) | a missing `main.tf`, `variables.tf` or `outputs.tf`, a variable or output declared in another file, and a name that is not snake case |
-| [OPA](https://www.openpolicyagent.org/) | a `.tf` or `.tofu` file, or its `.json` form, not named `main.tf`, `variables.tf`, `outputs.tf`, `backend.tf` or `provider.tf` |
+| [OPA](https://www.openpolicyagent.org/), file names | a `.tf` or `.tofu` file, or its `.json` form, not named `main.tf`, `variables.tf`, `outputs.tf`, `backend.tf` or `provider.tf` |
+| OPA, planned resources | a plan of any component that differs from the list in `policy/resources.rego` in type, bucket or name |
 
 [`.github/workflows/lint.yml`](.github/workflows/lint.yml) holds the commands, and [`policy/`](policy) the OPA rules with their tests.
 
