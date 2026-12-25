@@ -2,5 +2,5 @@ module "app" {
   source = "../../modules/app"
 
   environment = "dev"
-  replicas    = 1
+  replicas    = 2
 }
