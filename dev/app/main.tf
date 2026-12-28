@@ -3,5 +3,5 @@ module "app" {
 
   environment    = "dev"
   project_number = var.project_number
-  replicas       = 1
+  replicas       = 2
 }
