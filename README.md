@@ -65,7 +65,7 @@ The setup of the buckets, accounts and logins is described in shipmate's [`docs/
 3. When the plans look right and `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
 4. Merge when `shipmate / gate` is green too.
 
-A new component declares `project_id` and `project_number`, and needs its entry in [`policy/resources.rego`](policy/resources.rego). For a new environment:
+For a new component, each environment's directory declares `project_id` and `project_number` and passes the number to the module. It also needs its entry in [`policy/resources.rego`](policy/resources.rego). For a new environment:
 
 1. Create its buckets, service accounts and GitHub Environments, and set the variables of its service accounts.
 2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch. Give it the same `TF_VAR_project_id` and `TF_VAR_project_number` as `dev`.
