@@ -9,7 +9,7 @@ terraform {
 }
 
 resource "google_storage_bucket_object" "network" {
-  bucket  = "shipmate-example-${var.environment}-160573387800"
+  bucket  = "shipmate-example-${var.environment}-${var.project_number}"
   name    = "folders/network.txt"
   content = "cidr = ${var.cidr}"
 }

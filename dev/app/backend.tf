@@ -2,7 +2,7 @@
 
 terraform {
   backend "gcs" {
-    bucket = "shipmate-example-dev-state-160573387800"
+    bucket = "shipmate-example-dev-state-${var.project_number}"
     prefix = "folders/app"
   }
 }

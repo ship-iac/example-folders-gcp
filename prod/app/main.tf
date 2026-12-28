@@ -1,6 +1,7 @@
 module "app" {
   source = "../../modules/app"
 
-  environment = "prod"
-  replicas    = 3
+  environment    = "prod"
+  project_number = var.project_number
+  replicas       = 3
 }

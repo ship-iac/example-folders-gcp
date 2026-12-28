@@ -6,7 +6,7 @@ generate_hcl "backend.tf" {
   content {
     terraform {
       backend "gcs" {
-        bucket = "shipmate-example-${global.environment}-state-160573387800"
+        bucket = "shipmate-example-${global.environment}-state-${var.project_number}"
         prefix = "folders/${terramate.stack.path.basename}"
       }
     }
@@ -31,7 +31,7 @@ generate_hcl "provider.tf" {
       }
     }
     provider "google" {
-      project = "project-e3533297-f57e-4825-a0c"
+      project = var.project_id
       region  = "us-east1"
     }
   }
