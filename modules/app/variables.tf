@@ -7,3 +7,8 @@ variable "replicas" {
   description = "Copies of the application that run."
   type        = number
 }
+
+variable "project_number" {
+  description = "Number that ends every bucket name."
+  type        = string
+}

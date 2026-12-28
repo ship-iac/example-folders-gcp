@@ -1,6 +1,7 @@
 module "network" {
   source = "../../modules/network"
 
-  environment = "prod"
-  cidr        = "10.20.0.0/16"
+  environment    = "prod"
+  project_number = var.project_number
+  cidr           = "10.20.0.0/16"
 }
